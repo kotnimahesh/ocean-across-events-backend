@@ -1,0 +1,528 @@
+{
+  "info": {
+    "name": "Events Platform API",
+    "description": "Comprehensive API collection for the Events Platform backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Signup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"password\": \"SecurePass123\",\n  \"role\": \"Seeker\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/signup/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "signup", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\"message\": \"OTP sent to email\"}"
+            },
+            {
+              "name": "Duplicate Email",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\"email\": [\"Email already registered.\"]}"
+            }
+          ]
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/verify-email/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "verify-email", ""]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePass123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\"access_token\": \"eyJ0eXA...\", \"refresh_token\": \"eyJ0eXA...\", \"user\": {\"id\": 1, \"email\": \"user@example.com\", \"role\": \"Seeker\"}}"
+            },
+            {
+              "name": "Email Not Verified",
+              "status": "Forbidden",
+              "code": 403,
+              "body": "{\"message\": \"Email not verified\"}"
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "List Events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/events/?language=English&location=New%20York&q=Python&page=1&page_size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events", ""],
+              "query": [
+                {
+                  "key": "language",
+                  "value": "English",
+                  "disabled": false
+                },
+                {
+                  "key": "location",
+                  "value": "New York",
+                  "disabled": false
+                },
+                {
+                  "key": "q",
+                  "value": "Python",
+                  "disabled": false
+                },
+                {
+                  "key": "starts_after",
+                  "value": "2024-06-20T10:00:00Z",
+                  "disabled": true
+                },
+                {
+                  "key": "starts_before",
+                  "value": "2024-06-20T18:00:00Z",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "List all events with optional filters"
+          }
+        },
+        {
+          "name": "Create Event (Facilitator)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Python Workshop\",\n  \"description\": \"Learn Python basics\",\n  \"language\": \"English\",\n  \"location\": \"New York\",\n  \"starts_at\": \"2024-06-20T10:00:00Z\",\n  \"ends_at\": \"2024-06-20T12:00:00Z\",\n  \"capacity\": 50\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/events/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\"id\": 1, \"title\": \"Python Workshop\", \"language\": \"English\", \"location\": \"New York\", \"starts_at\": \"2024-06-20T10:00:00Z\", \"ends_at\": \"2024-06-20T12:00:00Z\", \"capacity\": 50, \"total_enrollments\": 0, \"available_seats\": 50}"
+            },
+            {
+              "name": "Seeker Cannot Create",
+              "status": "Forbidden",
+              "code": 403,
+              "body": "{\"detail\": \"You do not have permission to perform this action.\"}"
+            }
+          ]
+        },
+        {
+          "name": "Get Event Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/events/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Event (Full)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Advanced Python\",\n  \"description\": \"Advanced Python concepts\",\n  \"language\": \"English\",\n  \"location\": \"Boston\",\n  \"starts_at\": \"2024-06-20T14:00:00Z\",\n  \"ends_at\": \"2024-06-20T16:00:00Z\",\n  \"capacity\": 40\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/events/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events", "1", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200
+            },
+            {
+              "name": "Not Owner",
+              "status": "Forbidden",
+              "code": 403
+            }
+          ]
+        },
+        {
+          "name": "Partial Update Event",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Python Masterclass\",\n  \"capacity\": 60\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/events/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Event",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/events/1/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events", "1", ""]
+            },
+            "response": [
+              {
+                "name": "Success",
+                "status": "No Content",
+                "code": 204
+              }
+            ]
+          }
+        },
+        {
+          "name": "My Events (Facilitator)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/events/my_events/?page=1&page_size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events", "my_events", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "List events created by current facilitator with enrollment counts"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enrollments",
+      "item": [
+        {
+          "name": "Enroll in Event (Seeker)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/events/1/enroll/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events", "1", "enroll", ""]
+            },
+            "description": "Enroll current seeker in an event"
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "Created",
+              "code": 201,
+              "body": "{\"id\": 1, \"event\": 1, \"event_title\": \"Python Workshop\", \"seeker\": 2, \"seeker_email\": \"seeker@example.com\", \"status\": \"enrolled\", \"created_at\": \"2024-06-19T10:00:00Z\"}"
+            },
+            {
+              "name": "Already Enrolled",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\"error\": \"You are already enrolled in this event\"}"
+            },
+            {
+              "name": "At Capacity",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\"error\": \"Event is at full capacity\"}"
+            }
+          ]
+        },
+        {
+          "name": "Cancel Enrollment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/events/1/cancel-enrollment/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "events", "1", "cancel-enrollment", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "Success",
+              "status": "OK",
+              "code": 200,
+              "body": "{\"id\": 1, \"status\": \"canceled\"}"
+            },
+            {
+              "name": "Not Enrolled",
+              "status": "Not Found",
+              "code": 404,
+              "body": "{\"error\": \"No active enrollment found\"}"
+            }
+          ]
+        },
+        {
+          "name": "Upcoming Enrollments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/enrollments/upcoming/?page=1&page_size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "enrollments", "upcoming", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "List current seeker's upcoming (active) enrollments"
+          }
+        },
+        {
+          "name": "Past Enrollments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/enrollments/past/?page=1&page_size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "enrollments", "past", ""],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "List current seeker's past event enrollments"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Django Admin Panel",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/admin/",
+              "host": ["{{base_url}}"],
+              "path": ["admin", ""]
+            },
+            "description": "Access Django admin panel (requires superuser credentials)"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  }
+}
